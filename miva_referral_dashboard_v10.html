@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miva Referral Programme Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ── Miva brand tokens ─────────────────────────────────────── */
+:root{
+  --miva-blue:#09314F;
+  --miva-blue-deep:#02223A;
+  --miva-gold:#B79A7F;
+  --miva-red:#e53c29;
+  --miva-cream:#F8F5F2;
+  --grn:#057a55;--grn-lt:#def7ec;--grn-dk:#065f46;
+  --red-lt:#fde8e8;--red-dk:#9b1c1c;
+  --amb:#b45309;--amb-lt:#fef3c7;--amb-dk:#92400e;
+  --blue-lt:#ebf5ff;--blue-dk:#1e40af;
+  --pur-lt:#edebfe;--pur-dk:#4a1d96;
+  --radius:8px;--radius-lg:12px;
+}
+
+/* ── DARK theme (default) ──────────────────────────────────── */
+[data-theme="dark"]{
+  --bg:var(--miva-blue-deep);
+  --bgs:#0c2d47;
+  --bgs2:#0f3554;
+  --brd:#1a4a6b;
+  --brd2:#1e5580;
+  --txt:#F8F5F2;
+  --txt2:#B79A7F;
+  --txt3:#7a9bb5;
+  --acc:var(--miva-gold);
+  --acc2:#9a7f66;
+  --nav-bg:var(--miva-blue);
+  --topbar-bg:var(--miva-blue-deep);
+  --badge-grn-bg:#064e3b;--badge-grn-txt:#6ee7b7;
+  --badge-red-bg:#7f1d1d;--badge-red-txt:#fca5a5;
+  --badge-amb-bg:#451a03;--badge-amb-txt:#fcd34d;
+  --badge-blue-bg:#1e3a5f;--badge-blue-txt:#93c5fd;
+  --badge-pur-bg:#2e1065;--badge-pur-txt:#c4b5fd;
+  --badge-gray-bg:#1a4a6b;--badge-gray-txt:#B79A7F;
+  --conflict-bg:#2d1f00;--conflict-brd:#e8c87a;--conflict-txt:#f5dfa0;
+  --chip-new-bg:#064e3b;--chip-new-txt:#6ee7b7;
+  --chip-bal-bg:#451a03;--chip-bal-txt:#fcd34d;
+  --chip-bank-bg:#1a4a6b;--chip-bank-txt:#B79A7F;
+  --chip-manual-bg:#2e1065;--chip-manual-txt:#c4b5fd;
+  --bar-fill:var(--miva-gold);
+  --logo-img:url('https://miva-university.s3.eu-west-2.amazonaws.com/wp-content/uploads/2026/05/22174501/Miva-Logo-White-Horizontal-1.png');
+}
+
+/* ── LIGHT theme ───────────────────────────────────────────── */
+[data-theme="light"]{
+  --bg:#ffffff;
+  --bgs:var(--miva-cream);
+  --bgs2:#f0ece8;
+  --brd:#ddd5c8;
+  --brd2:#c9bdb0;
+  --txt:var(--miva-blue-deep);
+  --txt2:var(--miva-blue);
+  --txt3:#7a6a5a;
+  --acc:var(--miva-blue);
+  --acc2:var(--miva-blue-deep);
+  --nav-bg:var(--miva-cream);
+  --topbar-bg:#ffffff;
+  --badge-grn-bg:#def7ec;--badge-grn-txt:#065f46;
+  --badge-red-bg:#fde8e8;--badge-red-txt:#9b1c1c;
+  --badge-amb-bg:#fef3c7;--badge-amb-txt:#92400e;
+  --badge-blue-bg:#ebf5ff;--badge-blue-txt:#1e40af;
+  --badge-pur-bg:#edebfe;--badge-pur-txt:#4a1d96;
+  --badge-gray-bg:#f0ece8;--badge-gray-txt:#09314F;
+  --conflict-bg:#fff8f0;--conflict-brd:#B79A7F;--conflict-txt:#6b4c2a;
+  --chip-new-bg:#def7ec;--chip-new-txt:#065f46;
+  --chip-bal-bg:#fef3c7;--chip-bal-txt:#92400e;
+  --chip-bank-bg:#f0ece8;--chip-bank-txt:#09314F;
+  --chip-manual-bg:#edebfe;--chip-manual-txt:#4a1d96;
+  --bar-fill:var(--miva-blue);
+  --logo-img:url('https://miva-university.s3.eu-west-2.amazonaws.com/wp-content/uploads/2026/05/22180657/image-2611-1-1-1024x393.png');
+}
+
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:var(--txt);background:var(--bgs);min-height:100vh;transition:background .2s,color .2s}
+.app{max-width:1500px;margin:0 auto;background:var(--bg);min-height:100vh;box-shadow:0 0 60px rgba(0,0,0,.18)}
+
+/* ── Topbar ─────────────────────────────────────────────────── */
+.topbar{display:flex;align-items:center;gap:16px;padding:.9rem 1.5rem;border-bottom:1px solid var(--brd);background:var(--topbar-bg);position:sticky;top:0;z-index:100}
+.logo-img{height:36px;width:auto;object-fit:contain}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.sync-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--brd);border-radius:20px;font-size:11px;color:var(--txt2);background:var(--bgs)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--txt3);flex-shrink:0;transition:.3s}
+.sync-dot.ok{background:var(--grn)}.sync-dot.loading{background:var(--amb);animation:pulse 1s infinite}.sync-dot.error{background:var(--miva-red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Theme toggle */
+.theme-btn{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--brd);border-radius:20px;background:var(--bgs);color:var(--txt2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.theme-btn:hover{background:var(--bgs2);color:var(--txt)}
+.theme-icon{font-size:15px}
+
+.btn{display:inline-flex;align-items:center;gap:5px;padding:0 12px;height:32px;border:1px solid var(--brd);background:var(--bg);border-radius:var(--radius);font-size:12px;cursor:pointer;font-family:inherit;color:var(--txt);transition:.15s;white-space:nowrap;font-weight:500}
+.btn:hover{background:var(--bgs2)}
+.btn.primary{background:var(--miva-blue);color:#fff;border-color:var(--miva-blue)}.btn.primary:hover{background:var(--miva-blue-deep)}
+.btn.success{background:var(--grn);color:#fff;border-color:var(--grn)}.btn.success:hover{background:#046c4e}
+.btn.gold{background:var(--miva-gold);color:#fff;border-color:var(--miva-gold)}.btn.gold:hover{background:var(--acc2)}
+
+/* ── Nav ────────────────────────────────────────────────────── */
+.nav{display:flex;gap:1px;padding:0 1.5rem;border-bottom:1px solid var(--brd);background:var(--nav-bg);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:11px 15px;border:none;background:none;font-size:12.5px;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit;white-space:nowrap;transition:.15s;font-weight:500}
+.nav-btn.active{color:var(--miva-gold);border-bottom-color:var(--miva-gold)}
+.nav-btn:hover:not(.active){color:var(--txt);background:var(--bgs2)}
+.nav-badge{background:var(--bgs2);color:var(--txt2);font-size:10px;padding:1px 6px;border-radius:20px;font-weight:600;min-width:18px;text-align:center}
+.nav-btn.active .nav-badge{background:rgba(183,154,127,.2);color:var(--miva-gold)}
+
+/* ── Pages ──────────────────────────────────────────────────── */
+.page{display:none;padding:1.25rem 1.5rem}.page.active{display:block}
+
+/* ── Stats grid ─────────────────────────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--bgs);border:1px solid var(--brd);border-radius:var(--radius);padding:1rem 1.1rem;transition:.15s}
+.stat:hover{border-color:var(--miva-gold);transform:translateY(-1px)}
+.stat-label{font-size:10.5px;color:var(--txt3);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:6px}
+.stat-value{font-size:20px;font-weight:700;color:var(--txt);line-height:1}
+.stat-sub{font-size:11px;color:var(--txt3);margin-top:5px}
+.stat-value.grn{color:var(--grn)}.stat-value.red{color:var(--miva-red)}.stat-value.amb{color:var(--amb)}.stat-value.gold{color:var(--miva-gold)}.stat-value.blue{color:var(--miva-blue)}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:8px}
+.sec-title{font-size:13px;font-weight:600;color:var(--txt)}
+
+/* ── Tables ─────────────────────────────────────────────────── */
+.tbl-wrap{border:1px solid var(--brd);border-radius:var(--radius-lg);overflow:hidden}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:9px 12px;text-align:left;font-weight:600;font-size:10.5px;color:var(--txt3);background:var(--bgs);border-bottom:1px solid var(--brd);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--brd)}
+td{padding:9px 12px;border-bottom:1px solid var(--brd);vertical-align:top;color:var(--txt)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bgs2)}
+tr.new-row td{background:rgba(5,122,85,.06)}
+tr.bal-row td{background:rgba(183,154,127,.06)}
+tr.dup-row td{background:rgba(229,60,41,.05)}
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.badge.grn{background:var(--badge-grn-bg);color:var(--badge-grn-txt)}
+.badge.red{background:var(--badge-red-bg);color:var(--badge-red-txt)}
+.badge.amb{background:var(--badge-amb-bg);color:var(--badge-amb-txt)}
+.badge.blue{background:var(--badge-blue-bg);color:var(--badge-blue-txt)}
+.badge.pur{background:var(--badge-pur-bg);color:var(--badge-pur-txt)}
+.badge.gray{background:var(--badge-gray-bg);color:var(--badge-gray-txt)}
+.badge.gold{background:rgba(183,154,127,.2);color:var(--miva-gold)}
+
+/* ── Filters ────────────────────────────────────────────────── */
+.filters{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filters input,.filters select{height:32px;font-size:12px;padding:0 10px;border-radius:var(--radius);border:1px solid var(--brd);background:var(--bgs);color:var(--txt);font-family:inherit;min-width:0}
+.filters input:focus,.filters select:focus{outline:2px solid rgba(183,154,127,.4);border-color:var(--miva-gold)}
+.f-search{flex:1;min-width:180px;max-width:280px}
+.f-count{font-size:11px;color:var(--txt3);white-space:nowrap}
+
+/* ── Alerts ─────────────────────────────────────────────────── */
+.alert{padding:.75rem 1rem;border-radius:var(--radius);border:1px solid;margin-bottom:1rem;font-size:12px;line-height:1.5}
+.alert.info{background:var(--badge-blue-bg);border-color:rgba(147,197,253,.3);color:var(--badge-blue-txt)}
+.conflict-box{padding:.85rem 1rem;border-radius:var(--radius);border:1.5px solid var(--conflict-brd);background:var(--conflict-bg);margin-bottom:1rem}
+.conflict-title{font-size:12px;font-weight:700;color:var(--conflict-txt);margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.conflict-item{font-size:11.5px;color:var(--conflict-txt);padding:6px 0;border-bottom:1px dashed var(--conflict-brd);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.conflict-item:last-child{border-bottom:none}
+
+/* ── Timer ──────────────────────────────────────────────────── */
+.timer-card{display:flex;align-items:center;gap:14px;padding:.9rem 1.1rem;background:var(--bgs);border:1px solid var(--brd);border-radius:var(--radius);margin-bottom:1rem;flex-wrap:wrap}
+.timer-countdown{font-size:22px;font-weight:700;color:var(--miva-gold);font-variant-numeric:tabular-nums;min-width:200px}
+.timer-label{font-size:11px;color:var(--txt3);margin-bottom:3px}
+
+/* ── Misc ───────────────────────────────────────────────────── */
+.mono{font-family:'SF Mono',Monaco,monospace;font-size:11px}
+.code-pill{background:var(--bgs2);border:1px solid var(--brd);border-radius:5px;padding:2px 7px;font-family:'SF Mono',Monaco,monospace;font-size:11px;color:var(--txt2)}
+
+/* ── Chips (clickable) ──────────────────────────────────────── */
+.legend-row{display:flex;align-items:center;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.chip-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;border:2px solid transparent;transition:.15s;user-select:none}
+.chip-btn.chip-new{background:var(--chip-new-bg);color:var(--chip-new-txt)}
+.chip-btn.chip-bal{background:var(--chip-bal-bg);color:var(--chip-bal-txt)}
+.chip-btn.chip-bank{background:var(--chip-bank-bg);color:var(--chip-bank-txt)}
+.chip-btn.chip-manual{background:var(--chip-manual-bg);color:var(--chip-manual-txt)}
+.chip-btn.chip-active{border-color:currentColor;box-shadow:0 0 0 3px rgba(183,154,127,.15)}
+.chip-btn:hover{opacity:.82}
+.new-chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip-new-bg);color:var(--chip-new-txt);font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:3px}
+.bal-chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip-bal-bg);color:var(--chip-bal-txt);font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:3px}
+.bank-chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip-bank-bg);color:var(--chip-bank-txt);font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:3px;border:1px solid var(--brd)}
+.manual-chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip-manual-bg);color:var(--chip-manual-txt);font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:3px}
+
+/* ── Loading ─────────────────────────────────────────────────── */
+.loading-state{text-align:center;padding:3rem 2rem;color:var(--txt3)}
+.spinner{width:28px;height:28px;border:2px solid var(--brd2);border-top-color:var(--miva-gold);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:2.5rem;color:var(--txt3);font-size:12px}
+
+/* ── Enroll list ─────────────────────────────────────────────── */
+.enroll-list{display:flex;flex-direction:column;gap:3px}
+.enroll-item{font-size:11px;color:var(--txt2);display:flex;align-items:flex-start;gap:4px;line-height:1.5}
+.enroll-item.new-enroll{color:var(--badge-grn-txt);font-weight:600}
+.enroll-item.bal-enroll{color:var(--badge-amb-txt);font-weight:600}
+.enroll-item.manual-enroll{color:var(--badge-pur-txt);font-weight:600}
+.enroll-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;margin-top:5px}
+
+/* ── Balance ─────────────────────────────────────────────────── */
+.bal-pos{color:var(--grn);font-weight:600}
+.bal-neg{color:var(--miva-red);font-weight:600}
+.bal-zero{color:var(--txt3)}
+.dup-warn{font-size:10.5px;color:var(--miva-red);font-weight:600;margin-top:3px}
+
+/* ── Chart card ─────────────────────────────────────────────── */
+.chart-card{background:var(--bgs);border:1px solid var(--brd);border-radius:var(--radius-lg);padding:1rem 1.25rem}
+
+/* ── Rank badge ─────────────────────────────────────────────── */
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;background:var(--bgs2);color:var(--txt2)}
+.rank-badge.gold{background:rgba(183,154,127,.25);color:var(--miva-gold)}
+.rank-badge.silver{background:rgba(183,154,127,.12);color:var(--txt2)}
+.rank-badge.bronze{background:rgba(229,60,41,.12);color:var(--miva-red)}
+
+/* ── Progress bars ───────────────────────────────────────────── */
+.prog-track{background:var(--bgs2);border-radius:4px;height:9px;overflow:hidden;margin-top:4px}
+.prog-bar{height:100%;border-radius:4px;transition:width .5s ease}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <img id="logo-img" class="logo-img"
+    src="https://miva-university.s3.eu-west-2.amazonaws.com/wp-content/uploads/2026/05/22174501/Miva-Logo-White-Horizontal-1.png"
+    alt="Miva University">
+  <div style="margin-left:4px">
+    <div style="font-size:11px;color:var(--txt3);font-weight:500">Referral Commission Dashboard</div>
+  </div>
+  <div class="topbar-right">
+    <div class="sync-pill"><div class="sync-dot loading" id="sync-dot"></div><span id="sync-lbl">Loading…</span></div>
+    <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">
+      <span class="theme-icon" id="theme-icon">☀</span>
+      <span id="theme-lbl">Light</span>
+    </button>
+    <button class="btn" onclick="reload()">↺ Refresh</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('overview',this)">⊞ Overview</button>
+  <button class="nav-btn" onclick="switchTab('validation',this)">✓ Commission Validation <span class="nav-badge" id="nb-val">—</span></button>
+  <button class="nav-btn" onclick="switchTab('pending',this)">◌ Pending Payments <span class="nav-badge" id="nb-pend">—</span></button>
+  <button class="nav-btn" onclick="switchTab('autopay',this)">⏱ Auto Weekly <span class="nav-badge" id="nb-auto">—</span></button>
+  <button class="nav-btn" onclick="switchTab('hub',this)">≡ Data Hub</button>
+</div>
+
+<!-- OVERVIEW -->
+<div id="page-overview" class="page active">
+  <div class="stats-grid" id="stats-grid">
+    <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div>Loading overview…</div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="sec-hd">
+        <span class="sec-title">Top 10 affiliates by earnings</span>
+        <button class="btn" onclick="exportTopCSV()">↧ Export CSV</button>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th></th><th>Affiliate</th><th>Code</th><th>Referrals</th><th>Total earned</th></tr></thead>
+        <tbody id="top-body"><tr><td colspan="5"><div class="loading-state" style="padding:1.5rem">Loading…</div></td></tr></tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="sec-hd"><span class="sec-title">Earnings by bank</span></div>
+      <div class="chart-card" id="bank-chart-wrap" style="min-height:300px">
+        <div class="loading-state" style="padding:2rem">Loading…</div>
+      </div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="sec-hd"><span class="sec-title">Commission summary</span></div>
+      <div class="chart-card" id="summary-wrap"><div class="loading-state" style="padding:2rem">Loading…</div></div>
+    </div>
+    <div>
+      <div class="sec-hd"><span class="sec-title">Quick stats</span></div>
+      <div id="quick-stats"></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMISSION VALIDATION -->
+<div id="page-validation" class="page">
+  <div id="conflict-banner"></div>
+  <div class="filters">
+    <input class="f-search" id="v-search" placeholder="Search name, code, student…" oninput="renderValidation()">
+    <select id="v-bank" onchange="renderValidation()"><option value="">All banks</option></select>
+    <select id="v-status" onchange="renderValidation()">
+      <option value="">All entries</option>
+      <option value="balance">Has balance owed</option>
+      <option value="overpaid">Overpaid</option>
+      <option value="nobank">No bank details</option>
+      <option value="conflict">Conflicts only</option>
+    </select>
+    <span class="f-count" id="v-count"></span>
+  </div>
+  <div class="tbl-wrap" style="overflow:hidden">
+  <div style="overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 220px)"><table>
+    <thead><tr>
+      <th>#</th><th>Affiliate name</th><th>Referral code</th><th>Account no.</th><th>Bank</th><th>Acct name</th>
+      <th>Students</th><th>Total earned</th><th>Total paid</th><th>Balance</th><th>Overpaid</th><th>Bank</th>
+    </tr></thead>
+    <tbody id="v-body"><tr><td colspan="12"><div class="loading-state"><div class="spinner"></div></div></td></tr></tbody>
+  </table></div></div>
+</div>
+
+<!-- PENDING PAYMENTS -->
+<div id="page-pending" class="page">
+  <div class="alert info" id="pending-info"></div>
+  <div class="legend-row">
+    <span style="font-size:11px;color:var(--txt3);margin-right:2px">Filter:</span>
+    <button class="chip-btn chip-new" id="chip-new" onclick="toggleChip('new')">✦ New enrollment</button>
+    <button class="chip-btn chip-bal" id="chip-bal" onclick="toggleChip('balance')">↑ Commission upgrade</button>
+    <button class="chip-btn chip-bank" id="chip-bank" onclick="toggleChip('banked')">⊕ Newly banked</button>
+    <button class="chip-btn chip-manual" id="chip-manual" onclick="toggleChip('manual')">✎ Check manually</button>
+  </div>
+  <div class="filters">
+    <input class="f-search" id="p-search" placeholder="Search name or referral code…" oninput="renderPending()">
+    <select id="p-tab" onchange="renderPending()">
+      <option value="both">All pending (with + without bank)</option>
+      <option value="bank">With bank info only</option>
+      <option value="nobank">Without bank info</option>
+    </select>
+    <select id="p-bank" onchange="renderPending()"><option value="">All banks</option></select>
+    <span class="f-count" id="p-count"></span>
+    <div style="margin-left:auto;display:flex;gap:6px">
+      <button class="btn success" onclick="exportPendingCSV()">↧ CSV</button>
+      <button class="btn primary" onclick="exportPendingPDF()">⎙ PDF</button>
+    </div>
+  </div>
+  <div class="tbl-wrap" style="overflow:hidden">
+  <div style="overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 220px)"><table>
+    <thead><tr>
+      <th>#</th><th>Affiliate name</th><th>Referral code</th><th>Account no.</th><th>Bank</th><th>Acct name</th>
+      <th>Total earned</th><th>Total paid</th><th>Balance owed</th>
+      <th>Unpaid enrollments</th><th>Students</th>
+    </tr></thead>
+    <tbody id="p-body"><tr><td colspan="11"><div class="loading-state"><div class="spinner"></div></div></td></tr></tbody>
+  </table></div></div>
+</div>
+
+<!-- AUTO WEEKLY -->
+<div id="page-autopay" class="page">
+  <div class="timer-card">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--miva-gold)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <div><div class="timer-label">Next Tuesday 2 PM payment run</div><div class="timer-countdown" id="countdown">—</div></div>
+    <div id="auto-window-lbl" style="font-size:11px;color:var(--txt3);line-height:1.8"></div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn success" onclick="exportAutoCSV()">↧ CSV</button>
+      <button class="btn primary" onclick="exportAutoPDF()">⎙ PDF</button>
+    </div>
+  </div>
+  <div class="sec-hd">
+    <span class="sec-title">Qualified since last Tuesday 2 PM</span>
+    <span class="badge gold" id="auto-count-badge">0</span>
+  </div>
+  <div class="tbl-wrap" style="overflow:hidden">
+  <div style="overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 220px)"><table>
+    <thead><tr><th>#</th><th>Affiliate name</th><th>Code</th><th>Account no.</th><th>Bank</th><th>Acct name</th><th>Commission</th><th>Student &amp; enrollment</th><th>Qualification</th><th>Order ID</th></tr></thead>
+    <tbody id="auto-body"><tr><td colspan="10"><div class="loading-state"><div class="spinner"></div></div></td></tr></tbody>
+  </table></div></div>
+</div>
+
+<!-- DATA HUB -->
+<div id="page-hub" class="page">
+  <div id="hub-loading" class="loading-state"><div class="spinner"></div>Loading detailed data…</div>
+  <div id="hub-content" style="display:none">
+    <div class="filters">
+      <input class="f-search" id="h-name" placeholder="Affiliate name…" oninput="renderHub()">
+      <input style="width:155px" id="h-code" placeholder="Referral code…" oninput="renderHub()">
+      <input style="width:155px" id="h-order" placeholder="Order / student ID…" oninput="renderHub()">
+      <select id="h-qtag" onchange="renderHub()">
+        <option value="">All qualifications</option>
+        <option>Full Commission Eligible</option>
+        <option>Initial Milestone (Half Commission Eligible)</option>
+      </select>
+      <label style="font-size:11px;color:var(--txt2);display:flex;align-items:center;gap:5px">
+        Enrolled <input type="date" id="h-from" oninput="renderHub()" style="width:130px">
+        <span style="color:var(--txt3)">–</span>
+        <input type="date" id="h-to" oninput="renderHub()" style="width:130px">
+      </label>
+      <span class="f-count" id="h-count"></span>
+    </div>
+    <div class="tbl-wrap" style="overflow:hidden">
+    <div style="overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 220px)"><table>
+      <thead><tr>
+        <th>#</th><th>Affiliate name</th><th>Student name</th><th>Student ID</th><th>Order ID</th>
+        <th>Enrolled</th><th>Referral code</th><th>First payment</th><th>Total paid</th>
+        <th>Qualification</th><th>Commission</th><th>Payment status</th>
+      </tr></thead>
+      <tbody id="h-body"><tr><td colspan="12" class="empty-state">—</td></tr></tbody>
+    </table></div></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<script>
+// ─── Theme ──────────────────────────────────────────────────────────────
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('theme-icon').textContent=isDark?'☾':'☀';
+  document.getElementById('theme-lbl').textContent=isDark?'Dark':'Light';
+  document.getElementById('logo-img').src=isDark
+    ?'https://miva-university.s3.eu-west-2.amazonaws.com/wp-content/uploads/2026/05/22180657/image-2611-1-1-1024x393.png'
+    :'https://miva-university.s3.eu-west-2.amazonaws.com/wp-content/uploads/2026/05/22174501/Miva-Logo-White-Horizontal-1.png';
+  // Re-render charts with new theme colours
+  if(DATA.allCommVal.length) renderOverview();
+}
+
+// ─── State ──────────────────────────────────────────────────────────────
+const DATA={allCommVal:[],eligCheck:[],qualSummary:[],paidComm:[],allAfs:[],tppWithBank:[],tppNoBank:[]};
+let allAfsCount=0;
+let _valCache=null,_conflictCache=null,_activeChip=null,_detailLoaded=false,_paidSIDCache=null,_anyPaidSIDCache=null;
+
+// ─── Two-phase load ──────────────────────────────────────────────────────
+function reload(){
+  _valCache=null;_conflictCache=null;_detailLoaded=false;_paidSIDCache=null;_anyPaidSIDCache=null;
+  ['nb-val','nb-pend','nb-auto'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='…';});
+  setSyncState('loading','Loading core data…');
+  google.script.run
+    .withSuccessHandler(d=>{
+      DATA.allCommVal  = clean(d.allCommVal);
+      DATA.tppWithBank = clean(d.tppWithBank);
+      DATA.tppNoBank   = clean(d.tppNoBank);
+      allAfsCount      = d.allAfsCount||0;
+      _valCache=null;_conflictCache=null;
+      populateFilters();
+      renderOverview();
+      renderValidation();
+      renderPending();
+      setSyncState('loading','Loading detail data…');
+      google.script.run
+        .withSuccessHandler(d2=>{
+          DATA.eligCheck   = clean(d2.eligCheck);
+          DATA.qualSummary = clean(d2.qualSummary);
+          DATA.paidComm    = clean(d2.paidComm);
+          _detailLoaded=true;_conflictCache=null;_paidSIDCache=null;_anyPaidSIDCache=null;
+          setSyncState('ok','Synced '+new Date().toLocaleTimeString('en-NG'));
+          renderValidation(); // re-render with conflicts now available
+          renderAutoWeekly();
+          showHubContent();
+          document.getElementById('nb-auto').textContent=document.getElementById('auto-count-badge').textContent;
+        })
+        .withFailureHandler(e=>{
+          setSyncState('ok','Core loaded — detail failed');
+          console.error('Detail load error:',e);
+        })
+        .getSheetDataDetail();
+    })
+    .withFailureHandler(e=>{
+      setSyncState('error','Failed — check permissions');
+      console.error('Core load error:',e);
+    })
+    .getSheetDataCore();
+}
+function loadAll(){reload();}
+function clean(a){return(a||[]).filter(r=>Object.values(r).some(v=>String(v).trim()!=='')); }
+function setSyncState(s,m){document.getElementById('sync-dot').className='sync-dot '+s;document.getElementById('sync-lbl').textContent=m;}
+function switchTab(id,btn){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('page-'+id).classList.add('active');}
+
+// ─── Chip ────────────────────────────────────────────────────────────────
+function toggleChip(r){
+  _activeChip=(_activeChip===r)?null:r;
+  ['new','bal','bank','manual'].forEach(id=>{document.getElementById('chip-'+id)?.classList.remove('chip-active');});
+  if(_activeChip){const m={new:'new',balance:'bal',banked:'bank',manual:'manual'};document.getElementById('chip-'+(m[_activeChip]||_activeChip))?.classList.add('chip-active');}
+  renderPending();
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────
+function gf(row,...keys){for(const k of keys){if(row[k]!==undefined&&String(row[k]).trim()!=='')return String(row[k]).trim();}return '';}
+function normName(n){return String(n||'').toLowerCase().trim().replace(/\s+/g,' ');}
+function parseNGN(v){const n=parseInt(String(v||0).replace(/[₦,\s]/g,''));return isNaN(n)?0:n;}
+function fmtNGN(v){
+  if(v===''||v===null||v===undefined) return '—';
+  const n=typeof v==='number'?v:parseNGN(v);
+  if(n===0) return '₦0';
+  return '₦'+n.toLocaleString('en-NG');
+}
+function parseDate(s){if(!s)return null;try{const d=new Date(String(s).replace(/-/g,' '));return isNaN(d)?null:d;}catch(e){return null;}}
+function fmtDate(d){return d.toISOString().slice(0,10);}
+function splitComments(c){return String(c||'').split('|').map(s=>s.trim()).filter(Boolean);}
+function extractSID(e){const m=String(e).match(/\((\d{6,})\)/);return m?m[1]:null;}
+function extractSName(e){const m=String(e).match(/^([^(]+)/);return m?m[1].trim():'';}
+function noBank(v){return !v||v==='No bank details found'||v==='—'||v==='';}
+
+// ─── Bank normalisation ───────────────────────────────────────────────────
+// Order matters: more specific patterns first (Diamond variants before plain Access)
+const BANK_MAP=[
+  // OPay
+  [/^o-?pay(\s*(limited|ltd|digital))?$/i,'OPay'],
+  // UBA — must come before "Union Bank"
+  [/^(uba|u\.b\.a\.?(\s*plc)?|united\s*bank\s*(of|for)\s*africa(\s*\(?uba\)?)?)(\s*plc)?$/i,'UBA'],
+  // Union Bank — keep distinct from UBA
+  [/^union\s*bank(\s*(of\s*nigeria|nig\.?))?(\s*plc)?$/i,'Union Bank'],
+  // Access Bank Diamond (legacy Diamond Bank merger accounts)
+  [/^access\s*(bank)?\s*[\(\[]?diamond[\)\]]?$/i,'Access Bank (Diamond)'],
+  [/^(access\s*diamond|diamond\s*access|access\s*bank\s*plc\s*[\(\[]?diamond[\)\]]?)$/i,'Access Bank (Diamond)'],
+  // Access Bank (all other variants)
+  [/^(access\s*bank(\s*plc)?|acess(\s*bank)?|access\s*bank\s*plc|accessbank(\s*plc)?)$/i,'Access Bank'],
+  // GTBank
+  [/^(guaranty\s*trust\s*bank|gt\s*bank|gtbank|g\.?t\.?b\.?)(\s*plc)?(\s*[\(\[]?(gtb|gtbank)[\)\]]?)?$/i,'Guaranty Trust Bank'],
+  // First Bank
+  [/^(first\s*bank(\s*of\s*nigeria)?|fbn(\s*plc)?)$/i,'First Bank'],
+  // Zenith Bank
+  [/^zenith(\s*bank(\s*(plc|international))?)?$/i,'Zenith Bank'],
+  // FCMB
+  [/^(fcmb|first\s*city\s*monument\s*bank)(\s*plc)?$/i,'FCMB'],
+  // Kuda
+  [/^kuda(\s*(mfb|microfinance\s*bank|bank))?$/i,'Kuda MFB'],
+  // Sterling
+  [/^sterling(\s*bank)?(\s*plc)?$/i,'Sterling Bank'],
+  // Stanbic IBTC
+  [/^stanbic(\s*ibtc)?(\s*bank)?(\s*plc)?$/i,'Stanbic IBTC'],
+  // Fidelity
+  [/^fidelity(\s*bank)?(\s*plc)?$/i,'Fidelity Bank'],
+  // Wema (includes ALAT by Wema)
+  [/^(wema(\s*bank)?(\s*(plc|alert))?|alat(\s*by\s*wema)?)$/i,'Wema Bank'],
+  // Ecobank
+  [/^ecobank(\s*nigeria)?(\s*plc)?$/i,'Ecobank'],
+  // Providus
+  [/^providus(\s*bank)?(\s*plc)?$/i,'Providus Bank'],
+  // Moniepoint
+  [/^moniepoint(\s*mfb)?|moni\d?$/i,'Moniepoint MFB'],
+  // PalmPay
+  [/^palmpay(\s*limited)?$/i,'PalmPay'],
+  // VFD MFB
+  [/^vfd(\s*(mfb|micro\s*finance(\s*bank)?))?$/i,'VFD MFB'],
+  // Taj Bank
+  [/^taj(\s*bank)?$/i,'Taj Bank'],
+  // Vale Bank
+  [/^vale(\s*bank)?$/i,'Vale Bank'],
+  // Heritage Bank
+  [/^heritage(\s*bank)?(\s*plc)?$/i,'Heritage Bank'],
+  // Keystone Bank
+  [/^keystone(\s*bank)?(\s*plc)?$/i,'Keystone Bank'],
+  // Jaiz Bank
+  [/^jaiz(\s*bank)?$/i,'Jaiz Bank'],
+  // Polaris Bank
+  [/^polaris(\s*bank)?(\s*plc)?$/i,'Polaris Bank'],
+  // ARM MFB
+  [/^arm(\s*(microfinance|mfb))?(\s*bank)?$/i,'ARM Microfinance Bank'],
+];
+
+// Patterns that are likely NOT real bank names (account names/numbers entered by mistake)
+const LIKELY_NOT_BANK=/^\d{10,}$|^[a-z ]+\s+(mr|mrs|ms|dr|prof)\b|^(mr|mrs|ms|dr|prof)\b|\bltd\b|\blimited\b/i;
+
+function normBank(raw){
+  if(!raw||noBank(raw))return '';
+  const t=raw.trim();
+  // Flag obvious non-bank entries for display
+  if(LIKELY_NOT_BANK.test(t)) return '⚠ ' + t.replace(/\b\w/g,c=>c.toUpperCase());
+  for(const [re,norm] of BANK_MAP){if(re.test(t))return norm;}
+  // Sentence-case the remainder
+  return t.replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+// ─── valRows ──────────────────────────────────────────────────────────────
+function getValRows(){
+  if(_valCache)return _valCache;
+  const seen=new Set();
+  _valCache=DATA.allCommVal.filter(r=>{
+    const name=gf(r,'Affiliate Name','A');
+    if(!name||name==='Affiliate Name')return false;
+    const k=normName(name);if(seen.has(k))return false;seen.add(k);return true;
+  }).map(r=>{
+    const rawBank=gf(r,'Bank Name','L');
+    return{
+      name:        gf(r,'Affiliate Name','A'),
+      code:        gf(r,'Referral Code','Referrer Code'),
+      account:     gf(r,'Account Number','K'),
+      bank:        normBank(rawBank),
+      acctName:    gf(r,'Account Name','M'),
+      hasBank:     !noBank(gf(r,'Account Number','K'))&&!noBank(rawBank),
+      students:    parseInt(gf(r,'Total Students Referred','B'))||0,
+      totalEarned: parseNGN(gf(r,'Total Commissions Earned','U')),
+      totalPaid:   parseNGN(gf(r,'Total Paid Commissions','T')),
+      adjBal:      parseNGN(gf(r,'Expected Balance','J')),
+      comments:    gf(r,'Qualification Comments','D'),
+      paidComments:gf(r,'Paid Commission Comments','H'),
+      eligibility: gf(r,'Commission Eligibility','I'),
+      period:      gf(r,'Qualification Period','E'),
+      paidCount:   parseInt(gf(r,'Total Payment Entries','N'))||0,
+    };
+  });
+  return _valCache;
+}
+
+// ─── Conflicts ────────────────────────────────────────────────────────────
+function getConflicts(){
+  if(_conflictCache)return _conflictCache;
+  if(!_detailLoaded){return(_conflictCache=[]);}
+  const codeToVal={};
+  getValRows().forEach(r=>{if(r.code)codeToVal[r.code.toLowerCase()]=r.name;});
+  const map=new Map();
+  DATA.paidComm.forEach(p=>{
+    const pName=gf(p,'affiliate_name','A'),pCode=gf(p,'Referral Code','J','I');
+    if(!pName||!pCode)return;
+    const valName=codeToVal[pCode.toLowerCase()];
+    if(valName&&normName(valName)!==normName(pName)){
+      const k=pCode.toLowerCase();
+      if(!map.has(k))map.set(k,{code:pCode,valName,paidNames:new Set()});
+      map.get(k).paidNames.add(pName);
+    }
+  });
+  _conflictCache=[...map.values()].map(v=>({code:v.code,valName:v.valName,paidNames:[...v.paidNames]}));
+  return _conflictCache;
+}
+
+// ─── Unpaid enrollments ───────────────────────────────────────────────────
+// getNewUnpaid is kept for export fallback only — not used for display
+function getNewUnpaid(vRow){
+  const allE=splitComments((vRow||{}).comments||'');
+  const paidE=splitComments((vRow||{}).paidComments||'');
+  const paidIDs=new Set(paidE.map(extractSID).filter(Boolean));
+  const paidNames=new Set(paidE.map(e=>extractSName(e).toLowerCase()).filter(Boolean));
+  return allE.filter(e=>{
+    const sid=extractSID(e);if(sid&&paidIDs.has(sid))return false;
+    const sn=extractSName(e).toLowerCase();if(sn&&paidNames.has(sn))return false;
+    return true;
+  });
+}
+
+// ─── Build set of student IDs already FULLY paid in Paid Commissions ─────
+// Only marks as paid if the comment contains "Paid in Full"
+// "Paid per Semester" entries are NOT included — those are half-paid and may owe balance
+let _paidSIDCache=null;
+function getPaidSIDs(){
+  if(_paidSIDCache) return _paidSIDCache;
+  _paidSIDCache=new Set();
+  DATA.paidComm.forEach(p=>{
+    splitComments(gf(p,'Comments','G')).forEach(e=>{
+      // Only flag as paid if the comment says Paid in Full
+      if(/paid in full/i.test(e)){
+        const sid=extractSID(e);
+        if(sid) _paidSIDCache.add(sid);
+      }
+    });
+  });
+  return _paidSIDCache;
+}
+
+// ─── Build set of student IDs paid at ANY level (for general dedup) ────────
+let _anyPaidSIDCache=null;
+function getAnyPaidSIDs(){
+  if(_anyPaidSIDCache) return _anyPaidSIDCache;
+  _anyPaidSIDCache=new Set();
+  DATA.paidComm.forEach(p=>{
+    splitComments(gf(p,'Comments','G')).forEach(e=>{
+      const sid=extractSID(e);
+      if(sid) _anyPaidSIDCache.add(sid);
+    });
+  });
+  return _anyPaidSIDCache;
+}
+
+// ─── Eligibility updates col R — ONLY entries not yet fully settled ────────
+// Rule per entry type:
+//   'Commission upgraded to FULL' → student was paid per semester, now owes balance
+//     → skip ONLY if already appears in Paid Commissions as "Paid in Full"
+//     → if only "Paid per Semester" in paid sheet, they still owe the upgrade balance
+//   '#N/A' → genuinely unclear, flag for manual review
+//     → skip if student ID appears in Paid Commissions at ALL (any payment)
+function getEligUpdates(name){
+  if(!_detailLoaded) return{upgraded:[],naEntries:[]};
+  const norm=normName(name);
+  const fullPaidSIDs=getPaidSIDs();      // only "Paid in Full" entries
+  const anyPaidSIDs=getAnyPaidSIDs();    // any paid entry
+  const upgraded=[],naEntries=[];
+
+  DATA.eligCheck.forEach(r=>{
+    if(normName(gf(r,'Affiliate Name','D'))!==norm) return;
+    const upd=gf(r,'Eligibility Update','R');
+    if(!upd||upd==='Unchanged') return;
+    const sid=gf(r,'Student ID','C');
+    const isNA=upd==='#N/A'||/n\/a/i.test(upd);
+
+    if(isNA){
+      // For N/A entries: skip if student appears anywhere in Paid Commissions
+      if(sid && anyPaidSIDs.has(sid)) return;
+      naEntries.push({
+        student:  gf(r,'Student Name','B'),
+        sid,
+        enrolled: gf(r,'Enrolment Date','F'),
+        comm:     gf(r,'Applicable Commission','Applicable Commissi','O'),
+        upd,
+      });
+    } else {
+      // For upgrade entries: skip ONLY if already paid at full level
+      // If only paid per semester → still show (they owe the balance)
+      if(sid && fullPaidSIDs.has(sid)) return;
+      upgraded.push({
+        student:  gf(r,'Student Name','B'),
+        sid,
+        enrolled: gf(r,'Enrolment Date','F'),
+        comm:     gf(r,'Applicable Commission','Applicable Commissi','O'),
+        upd,
+      });
+    }
+  });
+  return{upgraded,naEntries};
+}
+
+// ─── Pending reasons ──────────────────────────────────────────────────────
+// Primary source for "new unpaid" = col R of eligCheck (upgraded/N/A, not yet paid)
+// getNewUnpaid() via comment string matching is unreliable — only used as fallback
+function getPendingInfo(name,vRow,hasBank){
+  const{upgraded,naEntries}=getEligUpdates(name);
+  // Only use comment-based detection as fallback when detail not yet loaded
+  const newE=_detailLoaded?[]:getNewUnpaid(vRow);
+  const reasons=[];
+  // New enrollment: col R has upgraded entries not yet paid
+  if(upgraded.length>0) reasons.push('balance');   // commission upgrade
+  if(naEntries.length>0) reasons.push('manual');    // N/A — needs manual check
+  if(!_detailLoaded && newE.length>0) reasons.push('new'); // fallback only
+  if(!hasBank) reasons.push('banked');
+  else if((vRow||{}).totalPaid===0&&(vRow||{}).totalEarned>0) reasons.push('banked');
+  // Has balance but no col R entries — genuinely unclear, flag for manual review
+  if((vRow||{}).adjBal>0 && upgraded.length===0 && naEntries.length===0 && (vRow||{}).paidCount>0){
+    reasons.push('manual');
+  }
+  if(reasons.length===0) reasons.push('balance');
+  return{reasons,newE,upgraded,naEntries};
+}
+
+// ─── Tuesday helpers ──────────────────────────────────────────────────────
+function getLastTue2PM(){const now=new Date(),day=now.getDay(),diff=day>=2?day-2:day+5,d=new Date(now);d.setDate(now.getDate()-diff);d.setHours(14,0,0,0);if(d>now)d.setDate(d.getDate()-7);return d;}
+function getNextTue2PM(){const now=new Date(),day=now.getDay();let diff=2-day;if(diff<0)diff+=7;if(diff===0&&now.getHours()>=14)diff=7;const d=new Date(now);d.setDate(now.getDate()+diff);d.setHours(14,0,0,0);return d;}
+function startCountdown(){function tick(){const diff=getNextTue2PM()-new Date();if(diff<=0){document.getElementById('countdown').textContent='Payment run NOW';return;}const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);document.getElementById('countdown').textContent=`${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;}tick();setInterval(tick,1000);}
+
+// ─── Populate filters ─────────────────────────────────────────────────────
+function populateFilters(){
+  const allBanks=getValRows().map(r=>r.bank).filter(b=>b);
+  const flagged=[...new Set(allBanks.filter(b=>b.startsWith('⚠')))].sort();
+  const normal=[...new Set(allBanks.filter(b=>!b.startsWith('⚠')))].sort();
+  const bO='<option value="">All banks</option>'
+    +normal.map(b=>`<option>${b}</option>`).join('')
+    +(flagged.length?'<optgroup label="⚠ Needs correction">'+flagged.map(b=>`<option>${b}</option>`).join('')+'</optgroup>':'');
+  document.getElementById('v-bank').innerHTML=bO;
+  document.getElementById('p-bank').innerHTML=bO;
+}
+
+// ─── OVERVIEW ─────────────────────────────────────────────────────────────
+function renderOverview(){
+  const vRows=getValRows();
+  const totalEarned=vRows.reduce((s,r)=>s+r.totalEarned,0);
+  const totalPaid  =vRows.reduce((s,r)=>s+r.totalPaid,0);
+  const totalOverpaid=vRows.reduce((s,r)=>s+(r.adjBal<0?Math.abs(r.adjBal):0),0);
+  const tppWithTotal=DATA.tppWithBank.reduce((s,r)=>s+parseNGN(gf(r,'Expected Balance','E')),0);
+  const tppNoTotal  =DATA.tppNoBank.reduce((s,r)=>s+parseNGN(gf(r,'Expected Balance','E')),0);
+  const qualAfs=vRows.length;
+
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat"><div class="stat-label">Registered affiliates</div><div class="stat-value">${allAfsCount?allAfsCount.toLocaleString('en-NG'):'—'}</div><div class="stat-sub">All Miva Afs registry</div></div>
+    <div class="stat"><div class="stat-label">With qualified referrals</div><div class="stat-value gold">${qualAfs.toLocaleString('en-NG')}</div><div class="stat-sub">In commission validation</div></div>
+    <div class="stat"><div class="stat-label">Total commissions earned</div><div class="stat-value grn">${fmtNGN(totalEarned)}</div><div class="stat-sub">Col U — all cycles</div></div>
+    <div class="stat"><div class="stat-label">Total paid out</div><div class="stat-value">${fmtNGN(totalPaid)}</div><div class="stat-sub">Col T — all cycles</div></div>
+    <div class="stat"><div class="stat-label">Outstanding (with bank)</div><div class="stat-value amb">${fmtNGN(tppWithTotal)}</div><div class="stat-sub">${DATA.tppWithBank.length} affiliates ready</div></div>
+    <div class="stat"><div class="stat-label">Outstanding (no bank)</div><div class="stat-value red">${fmtNGN(tppNoTotal)}</div><div class="stat-sub">${DATA.tppNoBank.length} awaiting bank</div></div>
+    <div class="stat"><div class="stat-label">Overpaid</div><div class="stat-value red">${fmtNGN(totalOverpaid)}</div><div class="stat-sub">Negative balance entries</div></div>
+  `;
+
+  // Top 10
+  const top10=[...vRows].sort((a,b)=>b.totalEarned-a.totalEarned).slice(0,10);
+  document.getElementById('top-body').innerHTML=top10.map((r,i)=>`<tr>
+    <td><span class="rank-badge ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span></td>
+    <td style="font-weight:600">${r.name}</td>
+    <td><span class="code-pill">${r.code||'—'}</span></td>
+    <td style="text-align:center">${r.students}</td>
+    <td style="font-weight:600;color:var(--grn)">${fmtNGN(r.totalEarned)}</td>
+  </tr>`).join('')||`<tr><td colspan="5" class="empty-state">No data</td></tr>`;
+
+  // Bar chart
+  const byBank={};
+  vRows.filter(r=>r.bank).forEach(r=>{byBank[r.bank]=(byBank[r.bank]||0)+r.totalEarned;});
+  const entries=Object.entries(byBank).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  renderBarChart('bank-chart-wrap',entries);
+
+  // Summary
+  renderSummary('summary-wrap',totalPaid,tppWithTotal+tppNoTotal,totalOverpaid);
+
+  // Quick stats
+  const noBankCount=vRows.filter(r=>!r.hasBank).length;
+  document.getElementById('quick-stats').innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
+    ${[
+      ['Ready to pay now',DATA.tppWithBank.length,'amb'],
+      ['Awaiting bank info',DATA.tppNoBank.length,'red'],
+      ['No bank details in validation',noBankCount,'red'],
+      ['Code conflicts',_detailLoaded?getConflicts().length:'Loading…','red'],
+    ].map(([lbl,val,cls])=>`<div class="stat" style="display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem">
+      <span style="font-size:12px;color:var(--txt2)">${lbl}</span>
+      <span class="badge ${typeof val==='number'&&val>0?cls:'grn'}">${val}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderBarChart(id,entries){
+  if(!entries.length){document.getElementById(id).innerHTML='<div class="empty-state">No bank data</div>';return;}
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const textFill=isDark?'#B79A7F':'#09314F';
+  const barFill=isDark?'rgba(183,154,127,.8)':'rgba(9,49,79,.75)';
+  const maxVal=Math.max(...entries.map(e=>e[1]));
+  const w=580,rowH=30,pad=6,labelW=158,barMaxW=w-labelW-70;
+  const h=entries.length*rowH+pad*2;
+  const bars=entries.map((e,i)=>{
+    const bw=Math.max(2,(e[1]/maxVal)*barMaxW);
+    const y=pad+i*rowH;
+    const name=e[0].length>24?e[0].slice(0,23)+'…':e[0];
+    return`<text x="${labelW-6}" y="${y+19}" text-anchor="end" font-size="11" fill="${textFill}" font-family="inherit">${name}</text>
+      <rect x="${labelW}" y="${y+5}" width="${bw}" height="19" fill="${barFill}" rx="4"/>
+      <text x="${labelW+bw+5}" y="${y+19}" font-size="10" fill="${textFill}" font-family="inherit">₦${e[1].toLocaleString('en-NG')}</text>`;
+  }).join('');
+  document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;font-family:inherit">${bars}</svg>`;
+}
+
+function renderSummary(id,paid,outstanding,overpaid){
+  const total=paid+outstanding+overpaid||1;
+  const items=[
+    {label:'Total paid out',val:paid,clr:'var(--grn)',pct:Math.round((paid/total)*100)},
+    {label:'Outstanding',val:outstanding,clr:'var(--amb)',pct:Math.round((outstanding/total)*100)},
+    {label:'Overpaid (to recover)',val:overpaid,clr:'var(--miva-red)',pct:Math.round((overpaid/total)*100)},
+  ];
+  document.getElementById(id).innerHTML=`<div style="padding:.25rem 0">${items.map(it=>`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+        <span style="color:var(--txt2)">${it.label}</span>
+        <span style="font-weight:600">${fmtNGN(it.val)} <span style="color:var(--txt3);font-weight:400">(${it.pct}%)</span></span>
+      </div>
+      <div class="prog-track"><div class="prog-bar" style="background:${it.clr};width:${it.pct}%"></div></div>
+    </div>`).join('')}</div>`;
+}
+
+// ─── COMMISSION VALIDATION ────────────────────────────────────────────────
+function renderValidation(){
+  const vRows=getValRows();
+  const conflicts=getConflicts();
+  const conflictCodes=new Set(conflicts.map(c=>c.code.toLowerCase()));
+  const search=(document.getElementById('v-search')?.value||'').toLowerCase();
+  const bank=document.getElementById('v-bank')?.value||'';
+  const statusF=document.getElementById('v-status')?.value||'';
+
+  let rows=vRows.filter(r=>{
+    if(bank&&r.bank!==bank)return false;
+    if(statusF==='balance'&&r.adjBal<=0)return false;
+    if(statusF==='overpaid'&&r.adjBal>=0)return false;
+    if(statusF==='nobank'&&r.hasBank)return false;
+    if(statusF==='conflict'&&!conflictCodes.has((r.code||'').toLowerCase()))return false;
+    if(search){const hay=(r.name+r.code+r.account+r.comments).toLowerCase();if(!hay.includes(search))return false;}
+    return true;
+  });
+
+  document.getElementById('v-count').textContent=`${rows.length} of ${vRows.length}`;
+  document.getElementById('nb-val').textContent=vRows.length;
+
+  document.getElementById('conflict-banner').innerHTML=conflicts.length
+    ?`<div class="conflict-box"><div class="conflict-title">⚠ ${conflicts.length} code conflict(s) — same referral code paid under different names</div>${
+      conflicts.map(c=>`<div class="conflict-item"><span class="code-pill">${c.code}</span><strong>${c.valName}</strong><span style="color:var(--miva-red)"> paid as: ${c.paidNames.join(' / ')}</span><span style="color:var(--txt3);font-size:11px"> → add Manual Override to resolve</span></div>`).join('')
+    }</div>`:(!_detailLoaded?'<div class="alert info" style="margin-bottom:1rem">Loading conflict data…</div>':'');
+
+  document.getElementById('v-body').innerHTML=rows.map((r,i)=>{
+    const isConflict=conflictCodes.has((r.code||'').toLowerCase());
+    const balHtml=r.adjBal>0?`<span class="bal-pos">+${fmtNGN(r.adjBal)}</span>`:r.adjBal<0?`<span class="bal-neg">${fmtNGN(r.adjBal)}</span>`:`<span class="bal-zero">Settled</span>`;
+    return`<tr class="${isConflict?'dup-row':''}">
+      <td style="color:var(--txt3)">${i+1}</td>
+      <td><div style="font-weight:600">${r.name||'—'}</div>${isConflict?'<div class="dup-warn">⚠ Conflict</div>':''}</td>
+      <td><span class="code-pill">${r.code||'—'}</span></td>
+      <td class="mono">${noBank(r.account)?'—':r.account}</td>
+      <td>${r.bank||'—'}</td>
+      <td>${noBank(r.acctName)?'—':r.acctName}</td>
+      <td style="text-align:center">${r.students}</td>
+      <td style="font-weight:600">${fmtNGN(r.totalEarned)}</td>
+      <td>${fmtNGN(r.totalPaid)}</td>
+      <td>${balHtml}</td>
+      <td>${r.adjBal<0?`<span class="badge red">${fmtNGN(Math.abs(r.adjBal))}</span>`:'—'}</td>
+      <td>${r.hasBank?`<span class="badge grn" style="font-size:10px">✓</span>`:`<span class="badge red" style="font-size:10px">Missing</span>`}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="12" class="empty-state">No results</td></tr>`;
+}
+
+// ─── PENDING PAYMENTS ─────────────────────────────────────────────────────
+function renderPending(){
+  const tab=document.getElementById('p-tab')?.value||'both';
+  const search=(document.getElementById('p-search')?.value||'').toLowerCase();
+  const bankF=document.getElementById('p-bank')?.value||'';
+  const lastTue=getLastTue2PM();
+  const valByName={};getValRows().forEach(v=>{valByName[normName(v.name)]=v;});
+
+  const buildRow=(r,hasBank)=>{
+    const name=gf(r,'Affiliate Name','A');const vRow=valByName[normName(name)]||{};
+    return{name,hasBank,vRow,
+      account:hasBank?gf(r,'Account Number','B'):'',
+      bank:hasBank?normBank(gf(r,'Bank Name','C')):'',
+      acctName:hasBank?gf(r,'Account Name','D'):'',
+      code:vRow.code||'',
+      adjBal:parseNGN(gf(r,'Expected Balance','E')),
+      students:parseInt(gf(r,'Total Students Referred','F'))||0,
+      totalEarned:parseNGN(gf(r,'Total Expected Commission','H'))||vRow.totalEarned||0,
+      totalPaid:parseNGN(gf(r,'Total Commission Paid','I'))||vRow.totalPaid||0,
+      comments:gf(r,'Qualification Comments','G')||vRow.comments||'',
+      paidComments:gf(r,'Previous Paid Commission Comments','K')||vRow.paidComments||'',
+    };
+  };
+
+  let withBank=DATA.tppWithBank.map(r=>buildRow(r,true));
+  let noBank2 =DATA.tppNoBank.map(r=>buildRow(r,false));
+  let rows=tab==='bank'?withBank:tab==='nobank'?noBank2:[...withBank,...noBank2];
+
+  if(_activeChip){
+    rows=rows.filter(r=>{const{reasons}=getPendingInfo(r.name,r.vRow,r.hasBank);return reasons.includes(_activeChip);});
+  }
+  rows=rows.filter(r=>{
+    if(bankF&&r.bank!==bankF)return false;
+    if(search&&!(r.name+r.code).toLowerCase().includes(search))return false;
+    return true;
+  });
+
+  document.getElementById('nb-pend').textContent=DATA.tppWithBank.length;
+  document.getElementById('p-count').textContent=`${rows.length} affiliates`;
+  const totalBal=rows.reduce((s,r)=>s+r.adjBal,0);
+  document.getElementById('pending-info').innerHTML=
+    `ℹ <strong>${DATA.tppWithBank.length}</strong> ready to pay · <strong>${DATA.tppNoBank.length}</strong> awaiting bank info · Total owed: <strong>${fmtNGN(totalBal)}</strong> · Last run: <strong>${lastTue.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, 2:00 PM</strong>`;
+
+  document.getElementById('p-body').innerHTML=rows.map((r,i)=>{
+    const{reasons,newE,upgraded,naEntries}=getPendingInfo(r.name,r.vRow,r.hasBank);
+    const chips=reasons.map(rs=>{
+      if(rs==='new')     return`<div class="new-chip">✦ ${newE.length} new</div>`;
+      if(rs==='balance') return`<div class="bal-chip">↑ Upgrade</div>`;
+      if(rs==='banked')  return`<div class="bank-chip">⊕ ${r.hasBank?'Newly banked':'No bank'}</div>`;
+      if(rs==='manual')  return`<div class="manual-chip">✎ Check manually</div>`;
+      return '';
+    }).join('');
+    let items=[];
+    newE.forEach(e=>items.push({cls:'new-enroll',text:e}));
+    upgraded.forEach(u=>items.push({cls:'bal-enroll',text:`${u.student} (${u.sid}) — ${u.upd}`}));
+    naEntries.forEach(n=>items.push({cls:'manual-enroll',text:`${n.student} (${n.sid}) — check Paid Commissions`}));
+    const enrollHtml=items.length
+      ?`<div class="enroll-list">${items.slice(0,4).map(e=>`<div class="enroll-item ${e.cls}"><div class="enroll-dot"></div>${e.text}</div>`).join('')}${items.length>4?`<div style="font-size:10px;color:var(--txt3)">+${items.length-4} more…</div>`:''}</div>`
+      :splitComments(r.comments).length
+        ?`<div class="enroll-list">${splitComments(r.comments).slice(0,3).map(e=>`<div class="enroll-item bal-enroll"><div class="enroll-dot"></div>${e}</div>`).join('')}${splitComments(r.comments).length>3?`<div style="font-size:10px;color:var(--txt3)">+${splitComments(r.comments).length-3} more…</div>`:''}</div>`
+        :`<span style="color:var(--txt3);font-size:11px">—</span>`;
+    const rowClass=reasons.includes('new')?'new-row':reasons.includes('balance')?'bal-row':'';
+    // "Students" = count of unpaid items showing in the Unpaid Enrollments column
+    // If detail not yet loaded, fall back to total referrals with a note
+    const unpaidCount = _detailLoaded ? items.length : r.students;
+    return`<tr class="${rowClass}">
+      <td style="color:var(--txt3)">${i+1}</td>
+      <td><div style="font-weight:600">${r.name||'—'}</div>${chips}</td>
+      <td><span class="code-pill">${r.code||'—'}</span></td>
+      <td class="mono">${r.account||'—'}</td>
+      <td>${r.bank||'—'}</td>
+      <td>${r.acctName||'—'}</td>
+      <td style="font-weight:600">${fmtNGN(r.totalEarned)}</td>
+      <td>${fmtNGN(r.totalPaid)}</td>
+      <td><span class="bal-pos">${fmtNGN(r.adjBal)}</span></td>
+      <td>${enrollHtml}</td>
+      <td style="text-align:center">${unpaidCount}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="11" class="empty-state">No pending payments match your filters</td></tr>`;
+}
+
+// ─── AUTO WEEKLY ──────────────────────────────────────────────────────────
+function renderAutoWeekly(){
+  const lastTue=getLastTue2PM(),nextTue=getNextTue2PM(),now=new Date();
+  document.getElementById('auto-window-lbl').innerHTML=
+    `Since: <strong>${lastTue.toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</strong> 2PM<br>Until: <strong>${nextTue.toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</strong> 2PM`;
+  if(!_detailLoaded){document.getElementById('auto-body').innerHTML=`<tr><td colspan="10" class="loading-state" style="padding:2rem">Loading detail data…</td></tr>`;return;}
+  const paidSIDs=new Set(DATA.paidComm.flatMap(p=>splitComments(gf(p,'Comments','G')).map(extractSID).filter(Boolean)));
+  const valByName={};getValRows().forEach(v=>{valByName[normName(v.name)]=v;});
+  const qual=DATA.qualSummary.filter(r=>{
+    const d=parseDate(gf(r,'Enrolment Date','D'));if(!d||d<lastTue||d>now)return false;
+    const sid=gf(r,'Student ID','C');return!(sid&&paidSIDs.has(sid));
+  });
+  const seen=new Set(qual.map(r=>gf(r,'Student ID','C')).filter(Boolean));
+  const upgr=DATA.eligCheck.filter(r=>{
+    const upd=gf(r,'Eligibility Update','R');if(!upd||upd==='Unchanged')return false;
+    const sid=gf(r,'Student ID','C');if(sid&&seen.has(sid))return false;
+    const v=valByName[normName(gf(r,'Affiliate Name','D'))]||{};return(v.adjBal||0)>0;
+  });
+  const combined=[...qual,...upgr];
+  document.getElementById('nb-auto').textContent=combined.length;
+  document.getElementById('auto-count-badge').textContent=`${combined.length} enrolment${combined.length!==1?'s':''}`;
+  document.getElementById('auto-body').innerHTML=combined.length
+    ?combined.map((r,i)=>{
+        const name=gf(r,'Affiliate Name','D','A'),code=gf(r,'Referrer Code','Referral Code','referral_code','P','E');
+        const v=valByName[normName(name)]||{};
+        const qt=gf(r,'Commission Eligibility','Qualification Tag','N');
+        const upd=gf(r,'Eligibility Update','R');const isUpgrade=upd&&upd!=='Unchanged';
+        const qBadge=qt.includes('Full')?'grn':qt.includes('Half')?'amb':'gray';
+        return`<tr class="new-row">
+          <td style="color:var(--txt3)">${i+1}</td>
+          <td style="font-weight:600">${name||'—'}${isUpgrade?`<div class="bal-chip" style="font-size:9px;margin-top:3px">↑ Upgraded</div>`:''}</td>
+          <td><span class="code-pill">${code||'—'}</span></td>
+          <td class="mono">${v.account&&!noBank(v.account)?v.account:'—'}</td>
+          <td>${v.bank||'—'}</td>
+          <td>${v.acctName&&!noBank(v.acctName)?v.acctName:'—'}</td>
+          <td style="font-weight:600">${fmtNGN(gf(r,'Applicable Commission','Applicable Commissi','O'))}</td>
+          <td style="font-size:11px"><div style="font-weight:500">${gf(r,'Student Name','B')||'—'}</div>
+            <div style="color:var(--txt3)">ID: ${gf(r,'Student ID','C')||'—'} · Enrolled: ${gf(r,'Enrolment Date','F','D')||'—'}</div>
+            ${isUpgrade?`<div style="color:var(--badge-amb-txt);font-size:10px;margin-top:2px">${upd}</div>`:''}</td>
+          <td><span class="badge ${qBadge}" style="white-space:normal;line-height:1.4;font-size:10px">${qt||'—'}</span></td>
+          <td><span class="code-pill">${gf(r,'goaffpro_order_number','L')||'—'}</span></td>
+        </tr>`;
+      }).join('')
+    :`<tr><td colspan="10" class="empty-state">No new qualifications since last Tuesday 2 PM</td></tr>`;
+}
+
+// ─── DATA HUB ─────────────────────────────────────────────────────────────
+function showHubContent(){
+  document.getElementById('hub-loading').style.display='none';
+  document.getElementById('hub-content').style.display='block';
+  renderHub();
+}
+function renderHub(){
+  if(!_detailLoaded)return;
+  const name=(document.getElementById('h-name')?.value||'').toLowerCase();
+  const code=(document.getElementById('h-code')?.value||'').toLowerCase();
+  const order=(document.getElementById('h-order')?.value||'').toLowerCase();
+  const qtag=document.getElementById('h-qtag')?.value||'';
+  const from=document.getElementById('h-from')?.value?new Date(document.getElementById('h-from').value):null;
+  const to=document.getElementById('h-to')?.value?new Date(document.getElementById('h-to').value+'T23:59:59'):null;
+  let rows=DATA.qualSummary.filter(r=>{
+    if(name&&!gf(r,'Affiliate Name','A').toLowerCase().includes(name))return false;
+    if(code&&!gf(r,'Referrer Code','Referral Code','P').toLowerCase().includes(code))return false;
+    if(order&&!(gf(r,'goaffpro_order_number','L')+gf(r,'Student ID','C')).toLowerCase().includes(order))return false;
+    if(qtag&&gf(r,'Qualification Tag','Commission Eligibility','N')!==qtag)return false;
+    if(from||to){const d=parseDate(gf(r,'Enrolment Date','D'));if(!d)return false;if(from&&d<from)return false;if(to&&d>to)return false;}
+    return true;
+  });
+  document.getElementById('h-count').textContent=`${rows.length} records`;
+  document.getElementById('h-body').innerHTML=rows.map((r,i)=>{
+    const qt=gf(r,'Qualification Tag','Commission Eligibility','N');
+    const qb=qt.includes('Full')?'grn':qt.includes('Half')?'amb':'gray';
+    const ps=gf(r,'Commission Payment Status');
+    const pb=ps.includes('Fully')?'grn':ps.includes('Halfway')?'amb':ps.includes('Incorrectly')?'red':'gray';
+    return`<tr>
+      <td style="color:var(--txt3)">${i+1}</td>
+      <td style="font-weight:600">${gf(r,'Affiliate Name','A')||'—'}</td>
+      <td>${gf(r,'Student Name','B')||'—'}</td>
+      <td class="mono">${gf(r,'Student ID','C')||'—'}</td>
+      <td><span class="code-pill">${gf(r,'goaffpro_order_number','L')||'—'}</span></td>
+      <td>${gf(r,'Enrolment Date','D')||'—'}</td>
+      <td><span class="code-pill">${gf(r,'Referrer Code','Referral Code','P')||'—'}</span></td>
+      <td style="font-weight:600">${fmtNGN(gf(r,'first_amount_paid','G'))}</td>
+      <td>${fmtNGN(gf(r,'amount_paid','H'))}</td>
+      <td><span class="badge ${qb}" style="white-space:normal;line-height:1.3;font-size:10px">${qt||'—'}</span></td>
+      <td style="font-weight:600">${fmtNGN(gf(r,'Applicable Commission','Applicable Commissi','O'))}</td>
+      <td><span class="badge ${pb}" style="white-space:normal;line-height:1.3;font-size:10px">${ps||'—'}</span></td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="12" class="empty-state">No results</td></tr>`;
+}
+
+// ─── EXPORTS ──────────────────────────────────────────────────────────────
+function exportTopCSV(){
+  const top=[...getValRows()].sort((a,b)=>b.totalEarned-a.totalEarned).slice(0,10);
+  dlFile('\uFEFF'+['Rank,Affiliate Name,Referral Code,Students,Total Earned',...top.map((r,i)=>[i+1,r.name,r.code,r.students,r.totalEarned].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','))].join('\n'),'top-affiliates.csv','text/csv');
+}
+
+function getPendingRows(){
+  const valByName={};getValRows().forEach(v=>{valByName[normName(v.name)]=v;});
+  return[...DATA.tppWithBank.map(r=>({r,h:true})),...DATA.tppNoBank.map(r=>({r,h:false}))].map(({r,h})=>{
+    const name=gf(r,'Affiliate Name','A');const vRow=valByName[normName(name)]||{};
+    return{name,hasBank:h,account:h?gf(r,'Account Number','B'):'',bank:h?normBank(gf(r,'Bank Name','C')):'',
+      acctName:h?gf(r,'Account Name','D'):'',code:vRow.code||'',adjBal:parseNGN(gf(r,'Expected Balance','E')),
+      totalEarned:parseNGN(gf(r,'Total Expected Commission','H'))||vRow.totalEarned||0,
+      totalPaid:parseNGN(gf(r,'Total Commission Paid','I'))||vRow.totalPaid||0,
+      comments:gf(r,'Qualification Comments','G')||vRow.comments||'',
+      paidComments:gf(r,'Previous Paid Commission Comments','K')||vRow.paidComments||''};
+  });
+}
+function exportPendingCSV(){
+  const rows=getPendingRows();
+  const h='Affiliate Name,Referral Code,Account Number,Bank,Account Name,Total Earned,Total Paid,Balance Owed,Has Bank,New Unpaid Enrollments,Students';
+  dlFile('\uFEFF'+[h,...rows.map(r=>[r.name,r.code,r.account,r.bank,r.acctName,r.totalEarned,r.totalPaid,r.adjBal,r.hasBank?'Yes':'No',getNewUnpaid(r).join(' | '),''].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','))].join('\n'),'pending-payments.csv','text/csv');
+}
+function exportPendingPDF(){printTable(getPendingRows().filter(r=>r.hasBank),'Pending Payments',getLastTue2PM());}
+
+function getAutoRows(){
+  if(!_detailLoaded)return[];
+  const lastTue=getLastTue2PM(),now=new Date();
+  const paidSIDs=new Set(DATA.paidComm.flatMap(p=>splitComments(gf(p,'Comments','G')).map(extractSID).filter(Boolean)));
+  const valByName={};getValRows().forEach(v=>{valByName[normName(v.name)]=v;});
+  const q=DATA.qualSummary.filter(r=>{const d=parseDate(gf(r,'Enrolment Date','D'));if(!d||d<lastTue||d>now)return false;const sid=gf(r,'Student ID','C');return!(sid&&paidSIDs.has(sid));});
+  const seen=new Set(q.map(r=>gf(r,'Student ID','C')).filter(Boolean));
+  const up=DATA.eligCheck.filter(r=>{const upd=gf(r,'Eligibility Update','R');if(!upd||upd==='Unchanged')return false;const sid=gf(r,'Student ID','C');if(sid&&seen.has(sid))return false;const v=valByName[normName(gf(r,'Affiliate Name','D'))]||{};return(v.adjBal||0)>0;});
+  return[...q,...up].map(r=>{const name=gf(r,'Affiliate Name','D','A');const v=valByName[normName(name)]||{};return{name,code:gf(r,'Referrer Code','Referral Code','P','E'),account:v.account||'',bank:v.bank||'',acctName:v.acctName||'',adjBal:parseNGN(gf(r,'Applicable Commission','O')),comments:'',paidComments:''};});
+}
+function exportAutoCSV(){
+  const rows=getAutoRows();
+  dlFile('\uFEFF'+['Affiliate Name,Referral Code,Account Number,Bank,Account Name,Commission',...rows.map(r=>[r.name,r.code,r.account,r.bank,r.acctName,r.adjBal].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','))].join('\n'),'auto-weekly.csv','text/csv');
+}
+function exportAutoPDF(){printTable(getAutoRows(),'Auto Weekly Payment Run',getLastTue2PM());}
+
+function printTable(data,title,cycleDate){
+  const total=data.reduce((s,r)=>s+(r.adjBal||0),0);
+  const rows=data.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${r.name||'—'}</strong></td><td style="font-family:monospace">${r.code||'—'}</td><td style="font-family:monospace">${r.account||'—'}</td><td>${r.bank||'—'}</td><td>${r.acctName||'—'}</td><td><strong>₦${(r.adjBal||0).toLocaleString('en-NG')}</strong></td><td style="font-size:10px">${getNewUnpaid(r).join('<br>')||r.comments||'—'}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;font-size:11px;padding:24px;color:#02223A}h1{font-size:17px;margin:0 0 4px;color:#09314F}.meta{color:#555;font-size:11px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #09314F}table{width:100%;border-collapse:collapse}th{background:#09314F;color:#F8F5F2;padding:8px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}td{padding:7px 10px;border-bottom:1px solid #ddd5c8;vertical-align:top}tr:nth-child(even) td{background:#F8F5F2}tfoot td{background:#f0ece8;font-weight:700;border-top:2px solid #09314F}@media print{@page{size:A4 landscape;margin:1.2cm}body{padding:0}}</style></head><body><h1>${title}</h1><div class="meta">Generated: ${new Date().toLocaleString('en-NG')} · ${data.length} affiliates · Total: <strong>₦${total.toLocaleString('en-NG')}</strong></div><table><thead><tr><th>#</th><th>Affiliate Name</th><th>Referral Code</th><th>Account No.</th><th>Bank</th><th>Account Name</th><th>Amount</th><th>Enrollments</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="6" style="text-align:right;padding-right:12px">TOTAL PAYOUT</td><td>₦${total.toLocaleString('en-NG')}</td><td></td></tr></tfoot></table><script>window.onload=()=>window.print()<\/script></body></html>`;
+  const w=window.open('','_blank','width=1200,height=750');if(w){w.document.write(html);w.document.close();}
+}
+
+function dlFile(c,n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();}
+
+startCountdown();
+loadAll();
+</script>
+</body>
+</html>
